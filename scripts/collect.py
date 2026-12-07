@@ -185,7 +185,7 @@ def collect_justwatch_us_tv():
     try:
         html = get_bytes(url).decode("utf-8", "replace")
         # Parse JSON-LD only; avoid guessing rankings from decorative page text.
-        scripts = re.findall(r'<script[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>', html, re.I|re.S)
+        scripts = re.findall(r"<script[^>]*type=['\"]application/ld\+json['\"][^>]*>(.*?)</script>", html, re.I | re.S)(r'<script[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>', html, re.I|re.S)
         found=[]
         def walk(o):
             if isinstance(o, dict):
