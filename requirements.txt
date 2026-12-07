@@ -1,1 +1,1 @@
-# Collector uses Python standard library only.
+# Uses Python standard library only; no paid API keys required.

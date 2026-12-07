@@ -1,40 +1,27 @@
-# US TV Radar
+# US TV Radar — free public-source upgrade
 
-一个可部署到 GitHub Pages 的美国电视播出日程看板，使用 GitHub Actions 每天自动更新数据。
+This build expands the collector beyond the original TVmaze US linear schedule.
 
-## 当前版本能做什么
+## Sources and metric boundaries
+- TVmaze `/schedule` + `/schedule/web`: US linear, US-local web, and global web airing/release schedules. TVmaze explicitly notes that global web channels are not included in the country schedule endpoint; the web schedule endpoint is used separately. Attribution and CC BY-SA terms apply.
+- JustWatch US daily TV Streaming Charts: attempts to read US TV chart metadata and streaming-provider labels for Amazon Prime Video, Disney+, Hulu, Apple TV+, Paramount+ and other listed services. This is user-activity popularity (clicks, watchlist adds, seen marks), not measured viewing minutes. Parser is conservative; if markup changes, it reports unavailable rather than inventing ranks.
+- Netflix Tudum Top 10 downloadable TSV: official weekly Netflix chart ranks where the public TSV is available and parseable. A rank is not total viewing minutes.
+- Nielsen Top 10 public page: parser attempts to read server-rendered public tables. If the page layout is dynamic or changes, the source is marked unavailable/needs review rather than fabricating rows.
+- Wikimedia Pageviews API: daily Wikipedia article views for a limited set of titles in the current schedule/Netflix chart, summarized as recent 7-day vs previous 7-day change. This is an attention proxy, not viewing.
+- Google Trends: not automatically queried. Google's official Trends API is currently alpha with limited tester access; the UI/source status explains this.
 
-- 每天通过 TVmaze 公共 API 采集未来 7 天的美国播出日程。
-- 展示今日播出条目、未来一周播出日程和数据更新时间。
-- 保存最近 90 次采集的简要历史记录。
-- 页面可导出当前 JSON 快照。
-- GitHub Actions 默认每天 UTC 00:15 运行，即北京时间 08:15（实际可能因 GitHub 排队而延迟）。
+## Important limitation
+There is no single free public source that provides comparable viewing minutes for every major streaming service and every broadcast/cable network. This version therefore shows source-specific charts/signals separately. It does not manufacture a cross-platform ranking or combine incompatible metrics into a fake score. HBO Max, Prime Video, Hulu, Apple TV+, Paramount+, Peacock, Disney+, Tubi, ABC, NBC, CBS, FOX, CW and cable channels are included in the intended coverage taxonomy, but a platform only receives a measured popularity result when a source actually reports one.
 
-## 重要的数据边界
+## Install/update
+Replace the matching files in the existing `us-tv-radar` GitHub repository:
+- `scripts/collect.py`
+- `.github/workflows/daily-update.yml`
+- `index.html`
+- `data/latest.json`
+- `data/history.json`
+- `README.md`
+- `requirements.txt`
+- `.nojekyll`
 
-**本项目当前不是完整的美剧热度榜。** TVmaze 提供的是节目播出日程，不是 Netflix、HBO Max、Prime Video、Hulu 等平台的观看量或热度排名。Television Stats、StreamRank、Nielsen 和 Google Trends 在当前版本中仅显示接入状态，没有采集到可验证的结构化数据前，不会显示虚构的排名、分数或观看量。
-
-如果要实现可信的跨平台热度榜，需要逐一接入可合法使用、稳定且可验证的数据接口或授权数据源，并为每种指标注明口径（搜索兴趣、社交讨论、平台榜单、实际观看/收视不能混为一谈）。
-
-## 部署到 GitHub
-
-1. 创建一个 **Public** 仓库，建议命名 `us-tv-radar`。
-2. 将本项目根目录里的所有内容上传到仓库根目录。必须保留隐藏目录 `.github/workflows/` 及其中的 `daily-update.yml`。
-3. 在仓库 `Settings → Actions → General → Workflow permissions` 中允许工作流写入仓库内容（通常选择 `Read and write permissions`）。
-4. 在 `Settings → Pages` 中选择 `Deploy from a branch`，分支选 `main`，目录选 `/(root)`，保存。
-5. 打开 `Actions → Daily TV Radar Update`，点击 `Run workflow` 手动运行一次。
-6. 等 Pages 部署完成后，网页地址通常是 `https://你的GitHub用户名.github.io/us-tv-radar/`。
-
-## 上传提醒
-
-GitHub 网页上传界面有时不会显示或上传以点开头的隐藏目录。请确认仓库中最终存在 `.github/workflows/daily-update.yml`。如果浏览器上传不能保留该目录，可以在 GitHub 网页中使用 `Add file → Create new file`，文件名填写 `.github/workflows/daily-update.yml`，再粘贴该文件内容并提交。
-
-## 本地运行
-
-需要 Python 3.12+：
-
-```bash
-python scripts/collect.py
-```
-
-生成的数据写入 `data/latest.json` 和 `data/history.json`。
+Then run **Actions → Daily TV Radar Update → Run workflow**. The scheduled workflow runs at 00:15 UTC (about 08:15 China time; GitHub may delay scheduled jobs).
