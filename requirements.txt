@@ -1,0 +1,1 @@
+# Collector uses Python standard library only.

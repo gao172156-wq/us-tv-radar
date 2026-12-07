@@ -1,0 +1,15 @@
+{
+  "generated_at": null,
+  "date": null,
+  "status": "not_run",
+  "schedule": [],
+  "sources": [
+    {"name": "TVmaze US schedule API", "status": "等待首次运行"},
+    {"name": "Television Stats", "status": "未接入可验证结构化热度数据"},
+    {"name": "StreamRank", "status": "未接入可验证结构化热度数据"},
+    {"name": "Nielsen", "status": "未接入可验证结构化收视数据"},
+    {"name": "Google Trends", "status": "未接入"}
+  ],
+  "collection_errors": [],
+  "data_notes": ["首次运行后会显示真实采集的美国播出日程。"]
+}

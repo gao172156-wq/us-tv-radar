@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美国美剧热度雷达 | US TV Radar</title>
+<style>
+:root{--bg:#0b1020;--panel:#141c30;--panel2:#1a2540;--text:#edf2ff;--muted:#9eacc8;--line:#293653;--accent:#75a7ff;--green:#64d6a0;--yellow:#f5c76b}*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#101a31);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}header{padding:30px max(20px,calc((100% - 1180px)/2)) 22px;border-bottom:1px solid var(--line)}h1{font-size:28px;margin:0 0 6px}.sub,.muted{color:var(--muted)}main{max-width:1180px;margin:24px auto;padding:0 20px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.pill,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:9px 13px}button{cursor:pointer}button:hover{border-color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.section{background:rgba(20,28,48,.94);border:1px solid var(--line);border-radius:15px;padding:17px}.metric{font-size:25px;font-weight:700;margin-top:4px}.section{margin-top:16px}.section h2{font-size:18px;margin:0 0 12px}.notice{border-left:3px solid var(--yellow);padding:10px 13px;background:#28243a;border-radius:7px;color:#f5e6c4;margin:14px 0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600}.tag{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:20px;font-size:12px;color:var(--muted)}a{color:#9bc0ff}.empty{padding:20px;color:var(--muted);text-align:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.source{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}footer{max-width:1180px;margin:24px auto;padding:0 20px 35px;color:var(--muted);font-size:13px}@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}h1{font-size:23px}}
+</style></head>
+<body>
+<header><h1>美国美剧热度雷达</h1><div class="sub">US TV Trends · 德国 TikTok 影视切片选题参考</div></header>
+<main>
+<div class="toolbar"><span class="pill" id="updated">数据读取中…</span><button id="reload">重新加载</button><button id="export">导出当前数据 JSON</button></div>
+<div class="notice"><b>数据口径说明：</b>当前自动采集版本可稳定获取 TVmaze 的美国播出日程；它不是收视率或流媒体热度榜。没有可靠数据源支持的热度、观看量和排名不会用猜测补齐。下方会明确标记数据类型与来源。</div>
+<div class="grid">
+ <div class="card"><div class="muted">美国今日播出条目</div><div class="metric" id="todayCount">—</div><div class="muted">TVmaze schedule</div></div>
+ <div class="card"><div class="muted">未来 7 天播出条目</div><div class="metric" id="weekCount">—</div><div class="muted">美国播出日程</div></div>
+ <div class="card"><div class="muted">热度榜已验证条目</div><div class="metric">0</div><div class="muted">等待接入授权/稳定数据源</div></div>
+ <div class="card"><div class="muted">数据采集状态</div><div class="metric" id="status">—</div><div class="muted">最近一次 GitHub Actions 更新</div></div>
+</div>
+<section class="section"><h2>今日美国播出剧集</h2><div class="tablewrap"><table><thead><tr><th>剧名</th><th>播出时间</th><th>电视台 / 平台</th><th>类型</th><th>数据来源</th></tr></thead><tbody id="todayRows"><tr><td colspan="5" class="empty">正在读取数据…</td></tr></tbody></table></div></section>
+<section class="section"><h2>未来 7 天播出日程</h2><div class="tablewrap"><table><thead><tr><th>日期</th><th>剧名</th><th>播出时间</th><th>电视台 / 平台</th><th>详情</th></tr></thead><tbody id="weekRows"><tr><td colspan="5" class="empty">正在读取数据…</td></tr></tbody></table></div></section>
+<div class="two">
+<section class="section"><h2>热度数据源状态</h2><div id="sources"></div></section>
+<section class="section"><h2>德国 TikTok 选题建议</h2><p>优先从近期回归、季终、季首、话题性强的真人秀和类型剧中人工筛选切片。正式选题前，请再核实德国区版权、可用语种、剧情节点及平台规则。</p><p class="muted">本版本不会仅凭播出日程自动判断“爆款”，也不会把社交讨论度等同于实际观看量。</p></section>
+</div>
+</main><footer>US TV Radar · 自动更新依赖 GitHub Actions。播出日程来自 TVmaze 公共数据；节目时间可能因地区、临时改档或数据源更新而变化。</footer>
+<script>
+let current=null;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateLabel(s){if(!s)return '—';return new Date(s+'T12:00:00').toLocaleDateString('zh-CN',{month:'2-digit',day:'2-digit',weekday:'short'})}
+async function load(){ $('status').textContent='读取中';try{const r=await fetch('./data/latest.json?ts='+Date.now());if(!r.ok)throw Error('latest.json 尚未生成');current=await r.json();render()}catch(e){$('status').textContent='未就绪';$('updated').textContent='尚无自动采集数据';$('todayRows').innerHTML=`<tr><td colspan="5" class="empty">${esc(e.message)}。请先在 GitHub Actions 中手动运行 Daily TV Radar Update。</td></tr>`;$('weekRows').innerHTML='<tr><td colspan="5" class="empty">暂无数据</td></tr>'}}
+function render(){const shows=current.schedule||[];const today=current.date;const todayItems=shows.filter(x=>x.airdate===today);$('todayCount').textContent=todayItems.length;$('weekCount').textContent=shows.length;$('status').textContent=current.status==='ok'?'正常':'部分异常';$('updated').textContent='最后更新：'+(current.generated_at||'未知')+' · 美国日期：'+today;
+$('todayRows').innerHTML=todayItems.length?todayItems.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.airtime||'时间未提供')}</td><td>${esc(x.network||'未标注')}</td><td>${esc((x.genres||[]).join(' / ')||'—')}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">TVmaze</a></td></tr>`).join(''):'<tr><td colspan="5" class="empty">今天没有采集到播出条目</td></tr>';
+$('weekRows').innerHTML=shows.length?shows.map(x=>`<tr><td>${dateLabel(x.airdate)}</td><td><b>${esc(x.name)}</b></td><td>${esc(x.airtime||'—')}</td><td>${esc(x.network||'未标注')}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">查看</a></td></tr>`).join(''):'<tr><td colspan="5" class="empty">暂无数据</td></tr>';
+const src=current.sources||[];$('sources').innerHTML=src.map(s=>`<div class="source"><span>${esc(s.name)}</span><span class="tag">${esc(s.status)}</span></div>`).join('')||'<div class="muted">暂无来源状态</div>'}
+$('reload').onclick=load;$('export').onclick=()=>{if(!current)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));a.download='us-tv-radar-latest.json';a.click();URL.revokeObjectURL(a.href)};load();
+</script></body></html>
